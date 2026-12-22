@@ -57,6 +57,9 @@ export type NeedsAttentionItem = {
   clientName: string;
   postTitle: string;
   meta: string;
+  /** The post's own image, when it has one — null for a deliverable
+   *  (which only ever has per-version images) or a post with none yet. */
+  imageUrl: string | null;
 };
 
 export type DashboardData = {
@@ -353,6 +356,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       clientName: clientName.get(p.client_id) ?? "Client",
       postTitle: postLabel(p),
       meta: `Submitted ${relativeTime(p.created_at)} · still awaiting review`,
+      imageUrl: p.image_url,
     })),
     ...changesRequested
       .sort(
@@ -368,6 +372,7 @@ export async function getDashboardData(): Promise<DashboardData> {
           clientId: p.client_id,
           clientName: clientName.get(p.client_id) ?? "Client",
           postTitle: postLabel(p),
+          imageUrl: p.image_url,
           meta: comment
             ? `“${comment.body.slice(0, 90)}${comment.body.length > 90 ? "…" : ""}”`
             : `Changes requested ${relativeTime(p.status_changed_at ?? p.created_at)}`,

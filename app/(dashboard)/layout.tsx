@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/stripe";
 import { signOut } from "@/lib/auth-actions";
+import { NavLinks } from "@/components/dashboard/nav-links";
 
 /**
  * Auth-gated shell for everything under /dashboard.
@@ -32,73 +33,79 @@ export default async function DashboardLayout({
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b-hairline border-line">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
-          {/*
-            The lockup on roomy widths, the icon mark once the header gets
-            tight — the creator's name and the Plan link share this row.
-          */}
-          <Link href="/dashboard" aria-label="Signoff dashboard">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/signoff-lockup.svg"
-              alt=""
-              width={104}
-              height={26}
-              className="hidden h-[26px] w-[104px] sm:block"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/signoff-icon.svg"
-              alt=""
-              width={28}
-              height={28}
-              className="block h-7 w-7 sm:hidden"
-            />
-          </Link>
-
-          <div className="flex items-center gap-3 sm:gap-4">
-            <Link
-              href="/dashboard/billing"
-              className="text-sm text-muted transition-colors hover:text-ink"
-            >
-              Plan
+        <div className="mx-auto max-w-5xl px-5 py-4 sm:px-8">
+          <div className="flex items-center justify-between gap-4">
+            {/*
+              The lockup on roomy widths, the icon mark once the header gets
+              tight — the creator's name and the Plan link share this row.
+            */}
+            <Link href="/dashboard" aria-label="Signoff dashboard">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/signoff-lockup.svg"
+                alt=""
+                width={104}
+                height={26}
+                className="hidden h-[26px] w-[104px] sm:block"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/signoff-icon.svg"
+                alt=""
+                width={28}
+                height={28}
+                className="block h-7 w-7 sm:hidden"
+              />
             </Link>
 
-            {/* Avatar and name are one target into settings. A dropdown would
-                hide the only route to it behind a click. */}
-            <Link
-              href="/settings"
-              className="hover-emphasis flex items-center gap-2 rounded-full border-hairline border-line py-1 pl-1 pr-3 text-sm text-muted transition-colors hover:text-ink"
-            >
-              {profile.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={profile.avatar_url}
-                  alt=""
-                  className="h-7 w-7 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#f4f2ec] text-xs font-medium text-muted"
-                  aria-hidden
-                >
-                  {initial}
-                </span>
-              )}
-              <span className="hidden max-w-[140px] truncate sm:inline">
-                {name}
-              </span>
-              <span className="sr-only">Settings</span>
-            </Link>
-
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="hover-emphasis rounded-soft border-hairline border-line px-3 py-1.5 text-sm text-muted"
+            <div className="flex items-center gap-3 sm:gap-4">
+              <Link
+                href="/dashboard/billing"
+                className="text-sm text-muted transition-colors hover:text-ink"
               >
-                Sign out
-              </button>
-            </form>
+                Plan
+              </Link>
+
+              {/* Avatar and name are one target into settings. A dropdown would
+                  hide the only route to it behind a click. */}
+              <Link
+                href="/settings"
+                className="hover-emphasis flex items-center gap-2 rounded-full border-hairline border-line py-1 pl-1 pr-3 text-sm text-muted transition-colors hover:text-ink"
+              >
+                {profile.avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={profile.avatar_url}
+                    alt=""
+                    className="h-7 w-7 shrink-0 rounded-full object-cover"
+                  />
+                ) : (
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EDF4FD] text-xs font-medium text-muted"
+                    aria-hidden
+                  >
+                    {initial}
+                  </span>
+                )}
+                <span className="hidden max-w-[140px] truncate sm:inline">
+                  {name}
+                </span>
+                <span className="sr-only">Settings</span>
+              </Link>
+
+              <form action={signOut}>
+                <button
+                  type="submit"
+                  className="hover-emphasis rounded-soft border-hairline border-line px-3 py-1.5 text-sm text-muted"
+                >
+                  Sign out
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div className="mt-3">
+            <NavLinks />
           </div>
         </div>
       </header>

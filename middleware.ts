@@ -24,6 +24,7 @@ import { NextResponse, type NextRequest } from "next/server";
 const PROTECTED_PREFIXES = ["/dashboard", "/settings"];
 
 const PROTECTED_API = [
+  "/api/upload-url",
   "/api/upload",
   "/api/version",
   "/api/request-asset",

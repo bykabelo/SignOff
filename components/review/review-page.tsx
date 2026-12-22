@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { avatarColor, captionStats, getInitials, relativeTime, spanLabel } from "@/lib/format";
+import { avatarColor, captionStats, getInitials, isVideoUrl, relativeTime, spanLabel } from "@/lib/format";
 import { statusStyle } from "@/lib/status";
 import { ActionError, FilterTabs, ReviewShell, ReviewSummary, type ReviewFilter } from "./shell";
 import { addComment, approveMany, setStatus } from "./api";
@@ -182,16 +182,25 @@ function PostCard({
   return (
     <div className="overflow-hidden rounded-card border-hairline border-line bg-white">
       {post.image_url ? (
-        <div className="relative aspect-square overflow-hidden bg-[#f4f2ec]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={post.image_url}
-            alt=""
-            className="block h-full w-full object-cover"
-          />
+        <div className="relative aspect-square overflow-hidden bg-black">
+          {isVideoUrl(post.image_url) ? (
+            <video
+              src={post.image_url}
+              controls
+              playsInline
+              className="block h-full w-full object-contain"
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={post.image_url}
+              alt=""
+              className="block h-full w-full object-cover"
+            />
+          )}
           {status === "approved" ? (
             <div
-              className="absolute inset-0 flex items-center justify-center bg-[rgba(99,153,34,0.15)]"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[rgba(99,153,34,0.15)]"
               style={{ animation: "fadeIn .3s ease" }}
             >
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#639922] text-[26px] text-white">

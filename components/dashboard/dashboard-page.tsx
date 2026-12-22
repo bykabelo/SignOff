@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClientRecord } from "@/lib/client-actions";
-import { getInitials, greeting, relativeTime } from "@/lib/format";
+import { getInitials, greeting, isVideoUrl, relativeTime } from "@/lib/format";
 import { accentFor } from "@/lib/status";
 import { buildReviewUrl } from "@/lib/review-url";
 import { useAbsoluteUrl } from "@/components/ui/use-absolute-url";
@@ -434,13 +434,23 @@ function ClientSheet({
                 }`}
               >
                 {post.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={post.image_url}
-                    alt=""
-                    loading="lazy"
-                    className="h-12 w-12 shrink-0 rounded-lg object-cover"
-                  />
+                  isVideoUrl(post.image_url) ? (
+                    <video
+                      src={post.image_url}
+                      muted
+                      playsInline
+                      preload="metadata"
+                      className="h-12 w-12 shrink-0 rounded-lg bg-black object-cover"
+                    />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={post.image_url}
+                      alt=""
+                      loading="lazy"
+                      className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                    />
+                  )
                 ) : (
                   <span className="h-12 w-12 shrink-0 rounded-lg bg-[#f4f2ec]" />
                 )}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import type { ActionResult } from "./upload";
 
 /**
  * Shared submit handling for the workspace forms: one busy flag, one error
@@ -13,15 +14,14 @@ export function useSubmit() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function run(request: () => Promise<Response>): Promise<boolean> {
+  async function run(task: () => Promise<ActionResult>): Promise<boolean> {
     setBusy(true);
     setError(null);
     try {
-      const response = await request();
-      const data = await response.json().catch(() => null);
+      const result = await task();
 
-      if (!response.ok || !data?.ok) {
-        setError(data?.error ?? "Something went wrong. Try again?");
+      if (!result.ok) {
+        setError(result.error ?? "Something went wrong. Try again?");
         return false;
       }
 

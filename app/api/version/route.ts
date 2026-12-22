@@ -6,7 +6,6 @@ import {
   serverError,
   requiredString,
 } from "@/lib/api";
-import { checkFile, IMAGE_TYPES, storageKey } from "@/lib/uploads";
 
 /**
  * CREATOR ONLY. Push a new version of a deliverable.
@@ -14,15 +13,24 @@ import { checkFile, IMAGE_TYPES, storageKey } from "@/lib/uploads";
  * The old latest is demoted before the new one is inserted — the database
  * has a unique partial index allowing one is_latest row per deliverable, so
  * the reverse order would be rejected rather than quietly leaving two.
+ *
+ * As with /api/upload, the file already landed in Storage via
+ * /api/upload-url + a direct browser upload; this route only takes the
+ * resulting public URL, never file bytes.
  */
 export async function POST(request: Request) {
   try {
     const user = await getUser();
     if (!user) return unauthorised();
 
-    const form = await request.formData();
-    const postId = requiredString(form.get("postId"), 40);
+    const body = await request.json().catch(() => null);
+    if (!body) return jsonError("Malformed request.");
+
+    const postId = requiredString(body.postId, 40);
     if (!postId) return jsonError("Which deliverable is this for?");
+
+    const fileUrl = requiredString(body.fileUrl, 2000);
+    if (!fileUrl) return jsonError("That upload didn't come through. Try again?");
 
     const supabase = createClient();
 
@@ -36,23 +44,6 @@ export async function POST(request: Request) {
     if (post.kind !== "deliverable") {
       return jsonError("Only deliverables have versions.");
     }
-
-    const checked = checkFile(form.get("file"), IMAGE_TYPES);
-    if (!checked.ok) return jsonError(checked.error);
-
-    const key = storageKey([user.id, post.client_id], checked.file.name);
-    const { error: uploadError } = await supabase.storage
-      .from("posts")
-      .upload(key, checked.file, {
-        contentType: checked.file.type,
-        upsert: false,
-      });
-
-    if (uploadError) return serverError("storage upload failed", uploadError);
-
-    const {
-      data: { publicUrl },
-    } = supabase.storage.from("posts").getPublicUrl(key);
 
     const { data: previous } = await supabase
       .from("post_versions")
@@ -75,8 +66,8 @@ export async function POST(request: Request) {
       .insert({
         post_id: postId,
         version_number: nextNumber,
-        image_url: publicUrl,
-        note: requiredString(form.get("note"), 1000),
+        image_url: fileUrl,
+        note: requiredString(body.note, 1000),
         is_latest: true,
       })
       .select()

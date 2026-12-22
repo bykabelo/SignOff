@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { FileInput } from "./file-input";
 import { useSubmit } from "./use-submit";
+import { postJson, uploadCreatorFile } from "./upload";
 import {
   FieldError,
   Label,
@@ -111,15 +112,27 @@ export function SocialComposer({
       error={error}
       submitLabel="Add post"
       formRef={formRef}
-      onSubmit={(form) => {
-        form.set("clientId", clientId);
-        form.set("kind", "post");
-        return run(() =>
-          fetch("/api/upload", { method: "POST", body: form }),
-        );
-      }}
+      onSubmit={(form) =>
+        run(async () => {
+          const file = form.get("file") as File | null;
+          if (!file || file.size === 0) {
+            return { ok: false, error: "Choose a file first." };
+          }
+
+          const uploaded = await uploadCreatorFile(file, clientId);
+          if (!uploaded.ok) return uploaded;
+
+          return postJson("/api/upload", {
+            clientId,
+            kind: "post",
+            caption: form.get("caption"),
+            scheduledFor: form.get("scheduledFor"),
+            fileUrl: uploaded.fileUrl,
+          });
+        })
+      }
     >
-      <FileInput required label="Choose the post image" />
+      <FileInput required label="Choose the post image or video" />
 
       <label className="flex flex-col gap-2">
         <Label>Caption</Label>
@@ -162,13 +175,25 @@ export function DeliverableComposer({
       error={error}
       submitLabel="Add deliverable"
       formRef={formRef}
-      onSubmit={(form) => {
-        form.set("clientId", clientId);
-        form.set("kind", "deliverable");
-        return run(() =>
-          fetch("/api/upload", { method: "POST", body: form }),
-        );
-      }}
+      onSubmit={(form) =>
+        run(async () => {
+          const file = form.get("file") as File | null;
+          if (!file || file.size === 0) {
+            return { ok: false, error: "Choose a file first." };
+          }
+
+          const uploaded = await uploadCreatorFile(file, clientId);
+          if (!uploaded.ok) return uploaded;
+
+          return postJson("/api/upload", {
+            clientId,
+            kind: "deliverable",
+            title: form.get("title"),
+            note: form.get("note"),
+            fileUrl: uploaded.fileUrl,
+          });
+        })
+      }
     >
       <label className="flex flex-col gap-2">
         <Label>Name</Label>
@@ -216,14 +241,10 @@ export function AssetRequestComposer({
       formRef={formRef}
       onSubmit={(form) =>
         run(() =>
-          fetch("/api/request-asset", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              clientId,
-              title: form.get("title"),
-              message: form.get("message"),
-            }),
+          postJson("/api/request-asset", {
+            clientId,
+            title: form.get("title"),
+            message: form.get("message"),
           }),
         )
       }
@@ -260,10 +281,12 @@ export function VersionPusher({
   postId,
   nextVersion,
   accent,
+  clientId,
 }: {
   postId: string;
   nextVersion: number;
   accent: string;
+  clientId: string;
 }) {
   const { busy, error, run } = useSubmit();
   const formRef = useRef<HTMLFormElement>(null);
@@ -288,10 +311,21 @@ export function VersionPusher({
       onSubmit={async (event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
-        form.set("postId", postId);
-        const ok = await run(() =>
-          fetch("/api/version", { method: "POST", body: form }),
-        );
+        const ok = await run(async () => {
+          const file = form.get("file") as File | null;
+          if (!file || file.size === 0) {
+            return { ok: false, error: "Choose a file first." };
+          }
+
+          const uploaded = await uploadCreatorFile(file, clientId);
+          if (!uploaded.ok) return uploaded;
+
+          return postJson("/api/version", {
+            postId,
+            note: form.get("note"),
+            fileUrl: uploaded.fileUrl,
+          });
+        });
         if (ok) {
           formRef.current?.reset();
           setOpen(false);

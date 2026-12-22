@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getClientWorkspace } from "@/lib/data";
 import { accentFor, progressOf } from "@/lib/status";
 import { buildReviewUrl } from "@/lib/review-url";
+import { isVideoUrl } from "@/lib/format";
 import { StatusPill } from "@/components/ui/status-pill";
 import { CopyLink } from "@/components/workspace/copy-link";
 import { LockToggle, DeleteButton } from "@/components/workspace/post-actions";
@@ -156,6 +157,7 @@ export default async function ClientWorkspacePage({
                   versions={versions.get(post.id) ?? []}
                   comments={comments.get(post.id) ?? []}
                   accent={accent}
+                  clientId={client.id}
                 />
               ) : (
                 <SocialPostCard
@@ -201,12 +203,21 @@ function SocialPostCard({
   return (
     <article className="card overflow-hidden">
       {post.image_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={post.image_url}
-          alt={post.caption ?? "Post image"}
-          className="aspect-square w-full object-cover"
-        />
+        isVideoUrl(post.image_url) ? (
+          <video
+            src={post.image_url}
+            controls
+            playsInline
+            className="aspect-square w-full bg-black object-contain"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={post.image_url}
+            alt={post.caption ?? "Post image"}
+            className="aspect-square w-full object-cover"
+          />
+        )
       ) : null}
 
       <div className="p-5">
@@ -238,11 +249,13 @@ function DeliverableCard({
   versions,
   comments,
   accent,
+  clientId,
 }: {
   post: Post;
   versions: PostVersion[];
   comments: Comment[];
   accent: string;
+  clientId: string;
 }) {
   const latest = versions.find((v) => v.is_latest) ?? versions.at(-1);
   const nextVersion = (versions.at(-1)?.version_number ?? 0) + 1;
@@ -265,12 +278,21 @@ function DeliverableCard({
       </div>
 
       {latest?.image_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={latest.image_url}
-          alt={`${post.title ?? "Deliverable"} v${latest.version_number}`}
-          className="mt-4 max-h-80 w-full rounded-soft border-hairline border-line object-contain"
-        />
+        isVideoUrl(latest.image_url) ? (
+          <video
+            src={latest.image_url}
+            controls
+            playsInline
+            className="mt-4 max-h-80 w-full rounded-soft border-hairline border-line bg-black object-contain"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={latest.image_url}
+            alt={`${post.title ?? "Deliverable"} v${latest.version_number}`}
+            className="mt-4 max-h-80 w-full rounded-soft border-hairline border-line object-contain"
+          />
+        )
       ) : null}
 
       {versions.length > 0 ? (
@@ -308,6 +330,7 @@ function DeliverableCard({
           postId={post.id}
           nextVersion={nextVersion}
           accent={accent}
+          clientId={clientId}
         />
         <LockToggle postId={post.id} locked={post.locked} />
         <DeleteButton postId={post.id} />

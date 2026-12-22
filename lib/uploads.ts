@@ -13,11 +13,25 @@ import "server-only";
  * would pass validation and then fail as a 413 at the platform edge in
  * production, which is the worst place to discover it.
  *
- * To lift this: have the browser upload straight to Supabase Storage with a
- * signed upload URL and POST only the resulting key to these routes, so the
- * file never travels through a serverless function.
+ * This still governs /api/client-upload, which proxies bytes through this
+ * function. Creator uploads (images and video) no longer do — see
+ * MAX_DIRECT_UPLOAD_BYTES below.
  */
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+
+/**
+ * The ceiling for a creator upload, which travels straight from the browser
+ * to Supabase Storage via a signed upload URL (components/workspace/upload.ts)
+ * and never passes through a serverless function — that's what lets a reel
+ * clear the 4 MB figure above. 150 MB comfortably covers a 1080p reel at
+ * typical export bitrates.
+ *
+ * Supabase Storage has its own project-level max file size (Dashboard →
+ * Storage → Configuration), which must be at or above this for a large
+ * upload to actually succeed — that setting lives in the Supabase account,
+ * not in this code.
+ */
+export const MAX_DIRECT_UPLOAD_BYTES = 150 * 1024 * 1024;
 
 /** Creator uploads are images — social posts and design deliverables. */
 export const IMAGE_TYPES = [
@@ -27,6 +41,12 @@ export const IMAGE_TYPES = [
   "image/gif",
   "image/avif",
 ];
+
+/** Reels and other short-form video posts. */
+export const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
+
+/** Everything a creator may post as a social post or deliverable. */
+export const CREATOR_UPLOAD_TYPES = [...IMAGE_TYPES, ...VIDEO_TYPES];
 
 /**
  * Clients send back headshots, copy and brand files, so this is wider:

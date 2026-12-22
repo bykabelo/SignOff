@@ -107,3 +107,12 @@ export function avatarColor(name: string) {
   for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
   return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 }
+
+/**
+ * A stored file's URL carries its real extension (storageKey() preserves
+ * it), so this is enough to tell a reel apart from an image without a
+ * separate "kind" column — there's nowhere else a video could come from.
+ */
+export function isVideoUrl(url: string | null | undefined) {
+  return !!url && /\.(mp4|mov|webm)(\?|$)/i.test(url);
+}

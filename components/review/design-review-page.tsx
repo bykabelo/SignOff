@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { avatarColor, getInitials, relativeTime } from "@/lib/format";
+import { avatarColor, getInitials, isVideoUrl, relativeTime } from "@/lib/format";
 import { statusStyle } from "@/lib/status";
 import { ActionError, FilterTabs, ReviewShell, ReviewSummary, type ReviewFilter } from "./shell";
 import { ProgressTracker } from "@/components/tracker/progress-tracker";
@@ -235,12 +235,22 @@ function DeliverableCard({
       </div>
 
       {current?.image_url ? (
-        <div
-          className="aspect-[16/10] bg-[#f4f2ec] bg-cover bg-center"
-          style={{ backgroundImage: `url('${current.image_url}')` }}
-          role="img"
-          aria-label={`${deliverable.title ?? "Deliverable"} version ${current.version_number}`}
-        />
+        isVideoUrl(current.image_url) ? (
+          <video
+            src={current.image_url}
+            controls
+            playsInline
+            className="aspect-[16/10] w-full bg-black object-contain"
+            aria-label={`${deliverable.title ?? "Deliverable"} version ${current.version_number}`}
+          />
+        ) : (
+          <div
+            className="aspect-[16/10] bg-[#f4f2ec] bg-cover bg-center"
+            style={{ backgroundImage: `url('${current.image_url}')` }}
+            role="img"
+            aria-label={`${deliverable.title ?? "Deliverable"} version ${current.version_number}`}
+          />
+        )
       ) : (
         // No upload action exists here for the client — this is a display
         // slot, not a drop zone, so it never pretends to be tappable.

@@ -403,6 +403,67 @@ export async function getDashboardData(): Promise<DashboardData> {
   };
 }
 
+/* ══ Record (sign-off audit log) ══════════════════════════ */
+
+/**
+ * One approved item, as it stands right now. The schema only keeps the
+ * latest status transition per post (status_changed_at/status_changed_by),
+ * not a full event log, so this is a current-state record — every post
+ * that is approved today, not a history of every approval that ever
+ * happened to it.
+ */
+export type RecordEntry = {
+  id: string;
+  clientId: string;
+  clientName: string;
+  postTitle: string;
+  /** The version approved, when the post has any version history — 1 for
+   *  a post that was never pushed a second time. */
+  versionNumber: number;
+  /** Who signed off, if they gave a name — falls back to the client's own
+   *  business name, never a fabricated person. */
+  reviewerName: string;
+  at: string;
+};
+
+export async function getRecordData(): Promise<RecordEntry[]> {
+  const supabase = createClient();
+
+  const { data: clients } = await supabase.from("clients").select("id, name");
+  if (!clients?.length) return [];
+
+  const clientName = new Map(clients.map((c) => [c.id, c.name]));
+
+  const { data: posts } = await supabase
+    .from("posts")
+    .select("*")
+    .eq("status", "approved")
+    .order("status_changed_at", { ascending: false });
+
+  const approvedPosts = (posts ?? []).filter(isReviewable);
+  if (!approvedPosts.length) return [];
+
+  const postIds = approvedPosts.map((p) => p.id);
+  const { data: versions } = await supabase
+    .from("post_versions")
+    .select("post_id, version_number")
+    .in("post_id", postIds)
+    .eq("is_latest", true);
+
+  const versionByPost = new Map((versions ?? []).map((v) => [v.post_id, v.version_number]));
+  const postLabel = (p: Post) => p.title || p.caption?.slice(0, 60) || "Untitled";
+
+  return approvedPosts.map((p) => ({
+    id: p.id,
+    clientId: p.client_id,
+    clientName: clientName.get(p.client_id) ?? "Client",
+    postTitle: postLabel(p),
+    versionNumber: versionByPost.get(p.id) ?? 1,
+    reviewerName: p.status_changed_by || clientName.get(p.client_id) || "Client",
+    at: p.status_changed_at ?? p.created_at,
+  }));
+}
+
 /* ══ Creator's client workspace ════════════════════════════ */
 
 export type ClientWorkspace = {

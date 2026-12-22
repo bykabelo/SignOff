@@ -41,6 +41,7 @@ export default async function Review({ params }: { params: { token: string } }) 
         client={workspace.client}
         deliverables={workspace.deliverables}
         token={params.token}
+        creatorName={workspace.creatorName}
       />
     );
   }
@@ -50,6 +51,7 @@ export default async function Review({ params }: { params: { token: string } }) 
       client={workspace.client}
       posts={workspace.posts}
       token={params.token}
+      creatorName={workspace.creatorName}
     />
   );
 }

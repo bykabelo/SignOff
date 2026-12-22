@@ -97,8 +97,8 @@ export type DashboardData = {
 
 /** Everything the review page needs, in either mode. */
 export type ReviewWorkspace =
-  | { client: Client; mode: "social"; posts: SocialPost[] }
-  | { client: Client; mode: "design"; deliverables: Deliverable[] };
+  | { client: Client; mode: "social"; posts: SocialPost[]; creatorName: string }
+  | { client: Client; mode: "design"; deliverables: Deliverable[]; creatorName: string };
 
 /* ══ Helpers ═══════════════════════════════════════════════ */
 
@@ -551,19 +551,31 @@ export async function getReviewWorkspace(
 
   const supabase = createAdminClient();
 
-  const { data: posts } = await supabase
-    .from("posts")
-    .select("*")
-    .eq("client_id", client.id)
-    .order("created_at", { ascending: true });
+  const [{ data: posts }, { data: profile }] = await Promise.all([
+    supabase
+      .from("posts")
+      .select("*")
+      .eq("client_id", client.id)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("profiles")
+      .select("agency_name, display_name")
+      .eq("user_id", client.user_id)
+      .maybeSingle(),
+  ]);
+
+  // The review page's "From {studio}" line is the creator's own name, not
+  // the client's — a real name when they've set one, "Your team" rather
+  // than a fabricated studio name when they haven't.
+  const creatorName = profile?.agency_name || profile?.display_name || "Your team";
 
   const list = posts ?? [];
   const ids = list.map((p) => p.id);
 
   if (!ids.length) {
     return client.mode === "design"
-      ? { client, mode: "design", deliverables: [] }
-      : { client, mode: "social", posts: [] };
+      ? { client, mode: "design", deliverables: [], creatorName }
+      : { client, mode: "social", posts: [], creatorName };
   }
 
   const [{ data: versions }, { data: comments }, { data: assets }] =
@@ -598,7 +610,7 @@ export async function getReviewWorkspace(
       assets: assetsByPost.get(post.id) ?? [],
     }));
 
-    return { client, mode: "design", deliverables };
+    return { client, mode: "design", deliverables, creatorName };
   }
 
   const socialPosts: SocialPost[] = list
@@ -609,5 +621,5 @@ export async function getReviewWorkspace(
       comments: commentsByPost.get(post.id) ?? [],
     }));
 
-  return { client, mode: "social", posts: socialPosts };
+  return { client, mode: "social", posts: socialPosts, creatorName };
 }

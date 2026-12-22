@@ -3,7 +3,15 @@
 import { useMemo, useState } from "react";
 import { avatarColor, captionStats, getInitials, isVideoUrl, relativeTime, spanLabel } from "@/lib/format";
 import { statusStyle } from "@/lib/status";
-import { ActionError, FilterTabs, ReviewShell, ReviewSummary, type ReviewFilter } from "./shell";
+import {
+  ActionError,
+  FilterTabs,
+  ReviewShell,
+  ReviewSummary,
+  ReviewerNamePrompt,
+  useReviewerName,
+  type ReviewFilter,
+} from "./shell";
 import { addComment, approveMany, setStatus } from "./api";
 import type { Client, Comment, PostStatus, SocialPost } from "@/types/database";
 
@@ -112,12 +120,14 @@ function PostCard({
   post,
   token,
   clientName,
+  reviewerName,
   accent,
   onStatusChange,
 }: {
   post: SocialPost;
   token: string;
   clientName: string;
+  reviewerName: string | null;
   accent: string;
   onStatusChange: (postId: string, status: PostStatus) => void;
 }) {
@@ -141,7 +151,7 @@ function PostCard({
     onStatusChange(post.id, next);
     setError(null);
 
-    const result = await setStatus(token, post.id, next);
+    const result = await setStatus(token, post.id, next, reviewerName);
 
     if (!result.ok) {
       setLocalStatus(previous);
@@ -160,7 +170,7 @@ function PostCard({
     setBusy(true);
     setError(null);
 
-    const result = await addComment(token, post.id, body);
+    const result = await addComment(token, post.id, body, undefined, reviewerName);
     setBusy(false);
 
     if (!result.ok) {
@@ -363,7 +373,7 @@ function PostCard({
             </div>
 
             <p className="mt-2 text-[11px] text-faint">
-              Posting as {clientName}. {"We'll"} let the team know straight away.
+              Posting as {reviewerName || clientName}. {"We'll"} let the team know straight away.
             </p>
           </div>
         ) : null}
@@ -384,6 +394,7 @@ export function ReviewPage({
   token: string;
 }) {
   const accent = client.brand_color || "#FF5A3C";
+  const { name: reviewerName, setName: setReviewerName, ready: nameReady } = useReviewerName(token);
 
   const [statuses, setStatuses] = useState<Record<string, PostStatus>>(() =>
     Object.fromEntries(posts.map((p) => [p.id, p.status])),
@@ -417,7 +428,7 @@ export function ReviewPage({
       return next;
     });
 
-    const { failed } = await approveMany(token, ids);
+    const { failed } = await approveMany(token, ids, reviewerName);
 
     // Anything the server rejected reverts — we don't know its prior status
     // any more once several have moved, so it lands back on "pending" rather
@@ -478,6 +489,10 @@ export function ReviewPage({
         onApproveRemaining={handleApproveRemaining}
       />
 
+      {nameReady && !reviewerName ? (
+        <ReviewerNamePrompt clientName={client.name} onSubmit={setReviewerName} />
+      ) : null}
+
       <FilterTabs counts={counts} value={filter} onChange={setFilter} />
 
       {visiblePosts.length === 0 ? (
@@ -495,6 +510,7 @@ export function ReviewPage({
                 post={post}
                 token={token}
                 clientName={client.name}
+                reviewerName={reviewerName}
                 accent={accent}
                 onStatusChange={(id, status) =>
                   setStatuses((prev) => ({ ...prev, [id]: status }))

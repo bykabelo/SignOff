@@ -40,11 +40,16 @@ create table if not exists posts (
   -- When the status last moved. The dashboard activity feed reports "Maya
   -- approved Post 3" alongside comments, and without this an approval has
   -- no time of its own — only the post's creation time, which is wrong.
-  status_changed_at timestamptz default now()
+  status_changed_at timestamptz default now(),
+  -- Who moved it there, if they gave a name — the review page never
+  -- requires one. Overwritten on every change, same as status_changed_at;
+  -- this is the post's current state, not a history of every transition.
+  status_changed_by text
 );
 
 -- Backfill for a database created before this column existed.
 alter table posts add column if not exists status_changed_at timestamptz default now();
+alter table posts add column if not exists status_changed_by text;
 
 create index if not exists posts_status_changed_idx on posts (status_changed_at desc);
 

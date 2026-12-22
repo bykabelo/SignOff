@@ -3,7 +3,15 @@
 import { useMemo, useRef, useState } from "react";
 import { avatarColor, getInitials, isVideoUrl, relativeTime } from "@/lib/format";
 import { statusStyle } from "@/lib/status";
-import { ActionError, FilterTabs, ReviewShell, ReviewSummary, type ReviewFilter } from "./shell";
+import {
+  ActionError,
+  FilterTabs,
+  ReviewShell,
+  ReviewSummary,
+  ReviewerNamePrompt,
+  useReviewerName,
+  type ReviewFilter,
+} from "./shell";
 import { ProgressTracker } from "@/components/tracker/progress-tracker";
 import { addComment, approveMany, setStatus, uploadAsset } from "./api";
 import type {
@@ -107,12 +115,14 @@ function DeliverableCard({
   deliverable,
   token,
   clientName,
+  reviewerName,
   accent,
   onStatusChange,
 }: {
   deliverable: Deliverable;
   token: string;
   clientName: string;
+  reviewerName: string | null;
   accent: string;
   onStatusChange: (id: string, status: PostStatus) => void;
 }) {
@@ -144,7 +154,7 @@ function DeliverableCard({
     onStatusChange(deliverable.id, next);
     setError(null);
 
-    const result = await setStatus(token, deliverable.id, next);
+    const result = await setStatus(token, deliverable.id, next, reviewerName);
 
     if (!result.ok) {
       setLocalStatus(previous);
@@ -162,7 +172,13 @@ function DeliverableCard({
 
     // Comments carry the version on screen, so feedback on v1 stays readable
     // next to v1 once v2 lands.
-    const result = await addComment(token, deliverable.id, body, current?.id);
+    const result = await addComment(
+      token,
+      deliverable.id,
+      body,
+      current?.id,
+      reviewerName,
+    );
     setBusy(false);
 
     if (!result.ok) {
@@ -369,7 +385,7 @@ function DeliverableCard({
             </button>
           </div>
 
-          <p className="mt-2 text-[11px] text-faint">Posting as {clientName}.</p>
+          <p className="mt-2 text-[11px] text-faint">Posting as {reviewerName || clientName}.</p>
         </div>
       </div>
     </div>
@@ -531,6 +547,7 @@ export function DesignReviewPage({
   token: string;
 }) {
   const accent = client.brand_color || "#1B5FC4";
+  const { name: reviewerName, setName: setReviewerName, ready: nameReady } = useReviewerName(token);
 
   const reviewable = deliverables.filter(
     (d) => d.kind === "deliverable" && !d.locked,
@@ -562,7 +579,7 @@ export function DesignReviewPage({
       return next;
     });
 
-    const { failed } = await approveMany(token, ids);
+    const { failed } = await approveMany(token, ids, reviewerName);
 
     if (failed.length) {
       setStatuses((prev) => {
@@ -653,6 +670,10 @@ export function DesignReviewPage({
         />
       ) : null}
 
+      {nameReady && !reviewerName ? (
+        <ReviewerNamePrompt clientName={client.name} onSubmit={setReviewerName} />
+      ) : null}
+
       <div className="mb-7">
         <ProgressTracker
           title={client.name}
@@ -687,6 +708,7 @@ export function DesignReviewPage({
                   deliverable={item}
                   token={token}
                   clientName={client.name}
+                  reviewerName={reviewerName}
                   accent={accent}
                   onStatusChange={(id, status) =>
                     setStatuses((prev) => ({ ...prev, [id]: status }))

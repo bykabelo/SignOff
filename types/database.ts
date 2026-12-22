@@ -48,6 +48,9 @@ export type Post = {
   locked: boolean;
   created_at: string;
   status_changed_at: string;
+  /** Who moved it there, if they gave a name. Null if they skipped it, or
+   *  the status has never changed. */
+  status_changed_by: string | null;
 };
 
 export type PostVersion = {

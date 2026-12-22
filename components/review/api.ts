@@ -39,10 +39,11 @@ export function setStatus(
   token: string,
   postId: string,
   status: Extract<PostStatus, "approved" | "changes" | "pending">,
+  reviewerName?: string | null,
 ) {
   return post<{ status: PostStatus }>(
     "/api/approve",
-    JSON.stringify({ token, postId, status }),
+    JSON.stringify({ token, postId, status, reviewerName: reviewerName || undefined }),
     true,
   );
 }
@@ -52,10 +53,17 @@ export function addComment(
   postId: string,
   body: string,
   versionId?: string | null,
+  author?: string | null,
 ) {
   return post<{ comment: Comment }>(
     "/api/comment",
-    JSON.stringify({ token, postId, body, versionId: versionId ?? null }),
+    JSON.stringify({
+      token,
+      postId,
+      body,
+      versionId: versionId ?? null,
+      author: author || undefined,
+    }),
     true,
   );
 }
@@ -79,13 +87,14 @@ export function uploadAsset(token: string, postId: string, file: File) {
 export async function approveMany(
   token: string,
   postIds: string[],
+  reviewerName?: string | null,
   onSettled?: (postId: string, ok: boolean) => void,
 ): Promise<{ succeeded: string[]; failed: string[] }> {
   const succeeded: string[] = [];
   const failed: string[] = [];
 
   for (const postId of postIds) {
-    const result = await setStatus(token, postId, "approved");
+    const result = await setStatus(token, postId, "approved", reviewerName);
     if (result.ok) succeeded.push(postId);
     else failed.push(postId);
     onSettled?.(postId, result.ok);

@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorisePostAccess } from "@/lib/review-token";
-import { jsonOk, jsonError, notFound, serverError } from "@/lib/api";
+import { jsonOk, jsonError, notFound, serverError, requiredString } from "@/lib/api";
 import { notifyApproval } from "@/lib/resend";
 import type { PostStatus } from "@/types/database";
 
@@ -28,10 +28,20 @@ export async function POST(request: Request) {
     const access = await authorisePostAccess(body.token, body.postId);
     if (!access) return notFound();
 
+    // Giving a name is optional — the review page never requires one. An
+    // undo clears it: "pending" isn't a state anyone signed, so there's no
+    // one to attribute it to.
+    const reviewerName =
+      status === "pending" ? null : requiredString(body.reviewerName, 80);
+
     const supabase = createAdminClient();
     const { data: post, error } = await supabase
       .from("posts")
-      .update({ status, status_changed_at: new Date().toISOString() })
+      .update({
+        status,
+        status_changed_at: new Date().toISOString(),
+        status_changed_by: reviewerName,
+      })
       .eq("id", access.postId)
       .select()
       .single();

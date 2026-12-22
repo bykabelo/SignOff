@@ -43,6 +43,9 @@ export type ActivityItem = {
   postTitle: string;
   body: string | null;
   at: string;
+  /** Who did it, if they gave a name — falls back to clientName when
+   *  rendering, never duplicated here. */
+  by: string | null;
 };
 
 /** A row in the dashboard's "Needs attention" list — always grounded in a
@@ -223,6 +226,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       postTitle: postLabel(post),
       body: comment.body,
       at: comment.created_at,
+      by: comment.author,
     });
   }
 
@@ -237,6 +241,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       postTitle: postLabel(post),
       body: asset.file_name,
       at: asset.uploaded_at,
+      by: null,
     });
   }
 
@@ -249,6 +254,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       clientName: clientName.get(post.client_id) ?? "Client",
       postTitle: postLabel(post),
       body: null,
+      by: post.status_changed_by,
       at: post.status_changed_at ?? post.created_at,
     });
   }

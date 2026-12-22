@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getInitials } from "@/lib/format";
 import type { Client } from "@/types/database";
 
@@ -233,6 +233,86 @@ export function ActionError({
       >
         ✕
       </button>
+    </div>
+  );
+}
+
+/* ── Reviewer identity ───────────────────────────────────── */
+
+/**
+ * The review page has no login, so there's no account to attach a name
+ * to — a reviewer's name is whatever they typed last time, kept in
+ * localStorage per review link. Giving one is always optional; skipping
+ * it just means approvals and comments fall back to the client's
+ * business name, as they always have.
+ */
+export function useReviewerName(token: string) {
+  const key = `signoff-reviewer-name:${token}`;
+  const [name, setNameState] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      setNameState(localStorage.getItem(key));
+    } catch {
+      // Private browsing, storage disabled, whatever — just means the
+      // prompt reappears next visit instead of remembering.
+    }
+    setReady(true);
+  }, [key]);
+
+  function setName(value: string) {
+    const trimmed = value.trim();
+    try {
+      if (trimmed) localStorage.setItem(key, trimmed);
+      else localStorage.removeItem(key);
+    } catch {
+      // Still updates in-memory state below, just for this visit.
+    }
+    setNameState(trimmed || null);
+  }
+
+  return { name, setName, ready };
+}
+
+export function ReviewerNamePrompt({
+  clientName,
+  onSubmit,
+}: {
+  clientName: string;
+  onSubmit: (name: string) => void;
+}) {
+  const [value, setValue] = useState("");
+
+  return (
+    <div
+      className="card mb-6 p-5"
+      style={{ animation: "slideUp .3s ease" }}
+    >
+      <p className="mb-1 text-[15px] font-medium text-ink">
+        Who&rsquo;s reviewing today?
+      </p>
+      <p className="mb-3 text-[13px] text-muted">
+        So {clientName} knows who said yes to what. Totally optional.
+      </p>
+      <div className="flex gap-2">
+        <input
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && onSubmit(value)}
+          placeholder="Your name"
+          aria-label="Your name"
+          autoFocus
+          className="min-w-0 flex-1 rounded-[10px] border-hairline border-[#d3d1c7] px-3 py-2.5 text-[14px] text-ink outline-none placeholder:text-faint focus:border-ink"
+        />
+        <button
+          type="button"
+          onClick={() => onSubmit(value)}
+          className="hover-emphasis whitespace-nowrap rounded-[10px] bg-[#0B2340] px-4 py-2.5 text-[13.5px] font-medium text-white"
+        >
+          {value.trim() ? "Continue" : "Skip"}
+        </button>
+      </div>
     </div>
   );
 }

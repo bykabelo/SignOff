@@ -209,7 +209,7 @@ function NotesThatNeedYou({ items }: { items: NeedsAttentionItem[] }) {
 
 /* ── Waiting on clients ──────────────────────────────────── */
 
-function CompactCopyLink({ url }: { url: string }) {
+export function CompactCopyLink({ url }: { url: string }) {
   const absolute = useAbsoluteUrl(url);
   const [copied, setCopied] = useState(false);
 
@@ -352,7 +352,7 @@ function JustSignedOff({ items }: { items: ActivityItem[] }) {
 
 /* ── New client ──────────────────────────────────────────── */
 
-function NewClientModal({ onClose }: { onClose: () => void }) {
+export function NewClientModal({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [color, setColor] = useState("#FF5A3C");

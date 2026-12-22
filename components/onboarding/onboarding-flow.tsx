@@ -18,9 +18,9 @@ import type { ClientMode } from "@/types/database";
  */
 
 const BRAND_COLORS = [
-  "#C8522A",
+  "#D9663D",
   "#185FA5",
-  "#534AB7",
+  "#6B5B9A",
   "#1D9E75",
   "#D85A30",
   "#993556",

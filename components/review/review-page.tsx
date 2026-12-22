@@ -200,10 +200,10 @@ function PostCard({
           )}
           {status === "approved" ? (
             <div
-              className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[rgba(99,153,34,0.15)]"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[rgba(255,90,60,0.18)]"
               style={{ animation: "fadeIn .3s ease" }}
             >
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#639922] text-[26px] text-white">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FF5A3C] text-[26px] text-white">
                 ✓
               </div>
             </div>
@@ -383,7 +383,7 @@ export function ReviewPage({
   posts: SocialPost[];
   token: string;
 }) {
-  const accent = client.brand_color || "#C8522A";
+  const accent = client.brand_color || "#FF5A3C";
 
   const [statuses, setStatuses] = useState<Record<string, PostStatus>>(() =>
     Object.fromEntries(posts.map((p) => [p.id, p.status])),
@@ -528,14 +528,14 @@ export function ReviewPage({
 
       {submitted ? (
         <div
-          className="mt-7 rounded-card border-hairline border-[#C0DD97] bg-approved-bg px-[22px] py-6 text-center"
+          className="mt-7 rounded-card border-hairline border-[#FFBCA8] bg-approved-bg px-[22px] py-6 text-center"
           style={{ animation: "slideUp .35s ease" }}
         >
           <div className="mb-2.5 text-[32px]">✓</div>
           <p className="mb-1 text-[15px] font-medium text-approved-fg">
             Feedback submitted
           </p>
-          <p className="text-[13px] text-[#3B6D11]">
+          <p className="text-[13px] text-[#8A3519]">
             Your team has been notified and will take it from here.
           </p>
         </div>

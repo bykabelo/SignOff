@@ -33,30 +33,30 @@ function shell(opts: {
 }) {
   return `<!doctype html>
 <html>
-  <body style="margin:0;padding:32px 16px;background:#faf9f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#2c2c2a;">
+  <body style="margin:0;padding:32px 16px;background:#f8fafd;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#0b2340;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;">
       <tr><td>
-        <p style="margin:0 0 24px;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#b4b2a9;">Signoff</p>
+        <p style="margin:0 0 24px;font-size:12px;letter-spacing:0.18em;text-transform:uppercase;color:#8ea3c2;">Signoff</p>
 
-        <div style="background:#ffffff;border:1px solid #e8e6de;border-radius:16px;padding:28px;">
+        <div style="background:#ffffff;border:1px solid #dce6f2;border-radius:16px;padding:28px;">
           <p style="margin:0 0 10px;font-size:13px;font-weight:600;color:${opts.accent};">${escapeHtml(opts.eyebrow)}</p>
-          <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:500;color:#2c2c2a;">${escapeHtml(opts.heading)}</h1>
+          <h1 style="margin:0;font-size:22px;line-height:1.3;font-weight:500;color:#0b2340;">${escapeHtml(opts.heading)}</h1>
           ${
             opts.body
-              ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.6;color:#888780;">${escapeHtml(opts.body)}</p>`
+              ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.6;color:#566a87;">${escapeHtml(opts.body)}</p>`
               : ""
           }
           ${
             opts.quote
-              ? `<blockquote style="margin:20px 0 0;padding:14px 16px;background:#f6f4ee;border-left:2px solid ${opts.accent};border-radius:8px;font-size:15px;line-height:1.6;color:#2c2c2a;">${escapeHtml(opts.quote)}</blockquote>`
+              ? `<blockquote style="margin:20px 0 0;padding:14px 16px;background:#edf4fd;border-left:2px solid ${opts.accent};border-radius:8px;font-size:15px;line-height:1.6;color:#0b2340;">${escapeHtml(opts.quote)}</blockquote>`
               : ""
           }
           <p style="margin:24px 0 0;">
-            <a href="${opts.ctaHref}" style="display:inline-block;background:#2c2c2a;color:#ffffff;text-decoration:none;font-size:14px;padding:12px 20px;border-radius:14px;">${escapeHtml(opts.ctaLabel)}</a>
+            <a href="${opts.ctaHref}" style="display:inline-block;background:#0b2340;color:#ffffff;text-decoration:none;font-size:14px;padding:12px 20px;border-radius:14px;">${escapeHtml(opts.ctaLabel)}</a>
           </p>
         </div>
 
-        <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#b4b2a9;">
+        <p style="margin:20px 0 0;font-size:12px;line-height:1.6;color:#8ea3c2;">
           You're getting this because a client reviewed work you shared through Signoff.
         </p>
       </td></tr>
@@ -147,7 +147,7 @@ async function send(
 }
 
 const accentFor = (client: Client) =>
-  client.brand_color || (client.mode === "design" ? "#534AB7" : "#C8522A");
+  client.brand_color || (client.mode === "design" ? "#1B5FC4" : "#FF5A3C");
 
 const workspaceUrl = (client: Client) =>
   `${APP_URL}/dashboard/clients/${client.id}`;
@@ -168,7 +168,7 @@ export async function notifyApproval(
     "approvals",
     subject,
     shell({
-      accent: approved ? "#27500A" : "#712B13",
+      accent: approved ? "#FF5A3C" : "#A92B14",
       eyebrow: approved ? "Approved" : "Changes requested",
       heading: subject,
       body: approved

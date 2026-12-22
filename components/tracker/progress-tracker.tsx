@@ -15,7 +15,7 @@ import type { Post } from "@/types/database";
  * difference between them is the accent and the heading.
  */
 
-const VIOLET = "#534AB7";
+const DESIGN_ACCENT = "#1B5FC4";
 
 function CheckIcon() {
   return (
@@ -110,7 +110,7 @@ export function ProgressTracker({
   title,
   stages: posts,
   targetDate,
-  accent = VIOLET,
+  accent = DESIGN_ACCENT,
   heading,
   intro,
 }: {

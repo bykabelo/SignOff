@@ -90,14 +90,14 @@ export function captionStats(caption: string) {
   }`;
 }
 
-/** A small warm palette to pick a comment avatar color from, deterministically. */
+/** A small palette to pick a comment avatar color from, deterministically. */
 const AVATAR_COLORS = [
-  "#C8522A",
-  "#534AB7",
-  "#5c6b52",
-  "#9c5b3f",
-  "#4a6b78",
-  "#6b5b7a",
+  "#FF5A3C",
+  "#1B5FC4",
+  "#2F8F6B",
+  "#B5762E",
+  "#6B5B9A",
+  "#C24B7C",
 ];
 
 /** Same name always gets the same color, so a commenter is recognisable

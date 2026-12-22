@@ -17,12 +17,14 @@ export type StatusStyle = {
 };
 
 const STYLES: Record<PostStatus, { bg: string; fg: string }> = {
-  approved: { bg: "#EAF3DE", fg: "#27500A" },
-  pending: { bg: "#FAEEDA", fg: "#633806" },
-  ready_for_review: { bg: "#FAEEDA", fg: "#633806" },
-  changes: { bg: "#FAECE7", fg: "#712B13" },
-  in_progress: { bg: "#F1EFE8", fg: "#5F5E5A" },
-  waiting_on_assets: { bg: "#F1EFE8", fg: "#5F5E5A" },
+  // Branded coral, matching the brand's own checkmark mark — not the
+  // conventional green.
+  approved: { bg: "#FFE7E1", fg: "#0B2340" },
+  pending: { bg: "#E6F1FD", fg: "#44597A" },
+  ready_for_review: { bg: "#E6F1FD", fg: "#44597A" },
+  changes: { bg: "#FFE0D9", fg: "#A92B14" },
+  in_progress: { bg: "#E6F1FD", fg: "#44597A" },
+  waiting_on_assets: { bg: "#E6F1FD", fg: "#44597A" },
 };
 
 const LABELS: Record<PostStatus, Record<Audience, string>> = {
@@ -51,7 +53,7 @@ export function accentFor(client: {
   brand_color: string | null;
   mode: string;
 }) {
-  return client.brand_color || (client.mode === "design" ? "#534AB7" : "#C8522A");
+  return client.brand_color || (client.mode === "design" ? "#1B5FC4" : "#FF5A3C");
 }
 
 /** "3 of 8 approved" — the progress line shared by every surface. */

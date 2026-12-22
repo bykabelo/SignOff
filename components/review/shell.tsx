@@ -20,7 +20,7 @@ export function ReviewShell({
   badge?: string | null;
   children: React.ReactNode;
 }) {
-  const accent = client.brand_color || "#C8522A";
+  const accent = client.brand_color || "#FF5A3C";
 
   return (
     <div className="min-h-screen bg-canvas">

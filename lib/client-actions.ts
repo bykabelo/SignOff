@@ -54,7 +54,7 @@ export async function createClientRecord(input: {
 
   // Fall back to the mode's own accent when no brand colour is given, so a
   // client workspace is never unbranded.
-  const fallback = mode === "design" ? "#534AB7" : "#C8522A";
+  const fallback = mode === "design" ? "#1B5FC4" : "#FF5A3C";
   const brandColor =
     input.brandColor && HEX_RE.test(input.brandColor)
       ? input.brandColor

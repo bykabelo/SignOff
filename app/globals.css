@@ -8,23 +8,24 @@
  * components can reference either without drifting from the palette.
  */
 :root {
-  --canvas: #faf9f6;
-  --ink: #2c2c2a;
-  --muted: #888780;
-  --faint: #b4b2a9;
-  --line: #e8e6de;
+  --canvas: #f8fafd;
+  --ink: #0b2340;
+  --muted: #566a87;
+  --faint: #8ea3c2;
+  --line: #dce6f2;
 
-  --coral: #c8522a;
-  --violet: #534ab7;
+  --coral: #ff5a3c;
+  --blue: #1b5fc4;
 
-  --approved-bg: #eaf3de;
-  --approved-fg: #27500a;
-  --pending-bg: #faeeda;
-  --pending-fg: #633806;
-  --changes-bg: #faece7;
-  --changes-fg: #712b13;
-  --waiting-bg: #f1efe8;
-  --waiting-fg: #5f5e5a;
+  /* Branded coral, matching the brand's own checkmark mark — not green. */
+  --approved-bg: #ffe7e1;
+  --approved-fg: #0b2340;
+  --pending-bg: #e6f1fd;
+  --pending-fg: #44597a;
+  --changes-bg: #ffe0d9;
+  --changes-fg: #a92b14;
+  --waiting-bg: #e6f1fd;
+  --waiting-fg: #44597a;
 
   /* Per-client brand color; overridden inline on branded surfaces. */
   --accent: var(--coral);
@@ -37,7 +38,7 @@ html {
 body {
   background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-family: "Funnel Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -45,9 +46,9 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-dm-serif), Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-family: "Funnel Display", system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 @layer utilities {
@@ -106,7 +107,7 @@ h3 {
 }
 
 @layer components {
-  /* Standard card surface: hairline border, warm white, generous radius. */
+  /* Standard card surface: hairline border, white, generous radius. */
   .card {
     @apply rounded-card border-hairline border-line bg-white shadow-card;
   }
@@ -118,6 +119,6 @@ h3 {
  */
 @media (hover: hover) {
   .hover-emphasis:hover {
-    background-color: #f4f2ec;
+    background-color: #edf4fd;
   }
 }

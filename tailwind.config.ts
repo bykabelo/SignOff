@@ -9,25 +9,26 @@ const config: Config = {
     extend: {
       colors: {
         // Core surface + text
-        canvas: "#faf9f6",
-        ink: "#2c2c2a",
-        muted: "#888780",
-        faint: "#b4b2a9",
-        line: "#e8e6de",
+        canvas: "#F8FAFD",
+        ink: "#0B2340",
+        muted: "#566A87",
+        faint: "#8EA3C2",
+        line: "#DCE6F2",
 
         // Mode accents
-        coral: "#C8522A", // social mode
-        violet: "#534AB7", // design mode
+        coral: "#FF5A3C", // social mode, and the brand checkmark
+        blue: "#1B5FC4", // design mode
 
-        // Status pairs: bg / fg
-        approved: { bg: "#EAF3DE", fg: "#27500A" },
-        pending: { bg: "#FAEEDA", fg: "#633806" },
-        changes: { bg: "#FAECE7", fg: "#712B13" },
-        waiting: { bg: "#F1EFE8", fg: "#5F5E5A" },
+        // Status pairs: bg / fg. "Signed off" is branded coral, matching the
+        // brand's own checkmark mark, rather than the conventional green.
+        approved: { bg: "#FFE7E1", fg: "#0B2340" },
+        pending: { bg: "#E6F1FD", fg: "#44597A" },
+        changes: { bg: "#FFE0D9", fg: "#A92B14" },
+        waiting: { bg: "#E6F1FD", fg: "#44597A" },
       },
       fontFamily: {
-        serif: ["var(--font-dm-serif)", "Georgia", "serif"],
-        sans: ["var(--font-dm-sans)", "system-ui", "sans-serif"],
+        serif: ["Funnel Display", "system-ui", "sans-serif"],
+        sans: ["Funnel Sans", "system-ui", "sans-serif"],
       },
       borderWidth: {
         hairline: "0.5px",
@@ -37,8 +38,8 @@ const config: Config = {
         soft: "14px",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(44, 44, 42, 0.03)",
-        lift: "0 4px 16px rgba(44, 44, 42, 0.06)",
+        card: "0 1px 2px rgba(11, 35, 64, 0.04)",
+        lift: "0 24px 50px -30px rgba(40, 90, 160, 0.4)",
       },
     },
   },

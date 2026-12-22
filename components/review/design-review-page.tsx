@@ -451,9 +451,9 @@ function AssetRequestCard({
                 href={file.file_url}
                 target="_blank"
                 rel="noreferrer"
-                className="mb-1.5 flex items-center gap-2 rounded-lg border-hairline border-[#c0dd97] bg-[#f0fdf4] px-3 py-2"
+                className="mb-1.5 flex items-center gap-2 rounded-lg border-hairline border-[#FFBCA8] bg-approved-bg px-3 py-2"
               >
-                <span className="text-[#639922]">
+                <span className="text-[#FF5A3C]">
                   <CheckIcon />
                 </span>
                 <span className="min-w-0 truncate text-xs text-approved-fg">
@@ -530,7 +530,7 @@ export function DesignReviewPage({
   deliverables: Deliverable[];
   token: string;
 }) {
-  const accent = client.brand_color || "#534AB7";
+  const accent = client.brand_color || "#1B5FC4";
 
   const reviewable = deliverables.filter(
     (d) => d.kind === "deliverable" && !d.locked,

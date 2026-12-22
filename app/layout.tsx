@@ -1,24 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import "./globals.css";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const dmSerif = DM_Serif_Display({
-  subsets: ["latin"],
-  weight: "400",
-  // Italic is loaded because it is used, not for completeness: the landing
-  // hero sets "every client review" in italic serif, as does the onboarding
-  // headline. Without it the browser slants the roman face instead, which
-  // looks noticeably wrong at display sizes.
-  style: ["normal", "italic"],
-  variable: "--font-dm-serif",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Signoff — client review and approval, without the back-and-forth",
@@ -30,7 +11,21 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${dmSerif.variable}`}>
+    <html lang="en">
+      {/*
+        Funnel Display/Funnel Sans aren't in next/font/google's bundled
+        catalog yet (too recent an addition to Google Fonts for this
+        Next.js version's frozen metadata) — loaded directly instead,
+        same as the design source does.
+      */}
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;600;700&family=Funnel+Sans:wght@400;500;600&display=swap"
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

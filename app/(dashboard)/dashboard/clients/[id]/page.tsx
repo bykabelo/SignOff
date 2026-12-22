@@ -163,7 +163,10 @@ export default async function ClientWorkspacePage({
                 <SocialPostCard
                   key={post.id}
                   post={post}
+                  versions={versions.get(post.id) ?? []}
                   comments={comments.get(post.id) ?? []}
+                  accent={accent}
+                  clientId={client.id}
                 />
               ),
             )}
@@ -195,17 +198,32 @@ function CommentList({ comments }: { comments: Comment[] }) {
 
 function SocialPostCard({
   post,
+  versions,
   comments,
+  accent,
+  clientId,
 }: {
   post: Post;
+  versions: PostVersion[];
   comments: Comment[];
+  accent: string;
+  clientId: string;
 }) {
+  // Posts created before version history existed have none — fall back to
+  // the post's own image_url, which is kept in sync with the latest version
+  // for exactly this reason.
+  const latest = versions.find((v) => v.is_latest) ?? versions.at(-1);
+  const imageUrl = latest?.image_url ?? post.image_url;
+  const nextVersion = (versions.at(-1)?.version_number ?? 0) + 1;
+
+  const numberById = new Map(versions.map((v) => [v.id, v.version_number]));
+
   return (
     <article className="card overflow-hidden">
-      {post.image_url ? (
-        isVideoUrl(post.image_url) ? (
+      {imageUrl ? (
+        isVideoUrl(imageUrl) ? (
           <video
-            src={post.image_url}
+            src={imageUrl}
             controls
             playsInline
             className="aspect-square w-full bg-black object-contain"
@@ -213,7 +231,7 @@ function SocialPostCard({
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={post.image_url}
+            src={imageUrl}
             alt={post.caption ?? "Post image"}
             className="aspect-square w-full object-cover"
           />
@@ -234,9 +252,44 @@ function SocialPostCard({
           </p>
         ) : null}
 
-        <CommentList comments={comments} />
+        {versions.length > 1 ? (
+          <ul className="mt-4 flex flex-col gap-2">
+            {versions.map((version) => (
+              <li
+                key={version.id}
+                className="flex gap-3 rounded-soft bg-canvas px-3 py-2"
+              >
+                <span
+                  className="shrink-0 text-sm font-medium"
+                  style={{ color: version.is_latest ? accent : "#b4b2a9" }}
+                >
+                  v{version.version_number}
+                </span>
+                <span className="min-w-0 flex-1 text-sm text-muted">
+                  {version.note || (version.is_latest ? "Latest" : "—")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
-        <div className="mt-4 flex justify-end">
+        <CommentList
+          comments={comments.map((comment) => ({
+            ...comment,
+            author:
+              comment.version_id && versions.length > 1
+                ? `${comment.author} · on v${numberById.get(comment.version_id) ?? "?"}`
+                : comment.author,
+          }))}
+        />
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <VersionPusher
+            postId={post.id}
+            nextVersion={nextVersion}
+            accent={accent}
+            clientId={clientId}
+          />
           <DeleteButton postId={post.id} />
         </div>
       </div>
@@ -300,7 +353,7 @@ function DeliverableCard({
           {versions.map((version) => (
             <li
               key={version.id}
-              className="flex gap-3 rounded-soft bg-[#faf9f6] px-3 py-2"
+              className="flex gap-3 rounded-soft bg-canvas px-3 py-2"
             >
               <span
                 className="shrink-0 text-sm font-medium"

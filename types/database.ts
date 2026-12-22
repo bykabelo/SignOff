@@ -116,8 +116,11 @@ export type Deliverable = Post & {
   assets: ClientAsset[];
 };
 
-/** A social post with its comment thread. */
+/** A social post with its version history and comment thread. Older posts
+ *  may have no versions at all — created before version history existed —
+ *  so callers fall back to the post's own image_url in that case. */
 export type SocialPost = Post & {
+  versions: PostVersion[];
   comments: Comment[];
 };
 

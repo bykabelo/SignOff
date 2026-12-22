@@ -520,9 +520,9 @@ export async function getReviewWorkspace(
     ]);
 
   const commentsByPost = groupBy(comments ?? []);
+  const versionsByPost = groupBy(versions ?? []);
 
   if (client.mode === "design") {
-    const versionsByPost = groupBy(versions ?? []);
     const assetsByPost = groupBy(assets ?? []);
 
     const deliverables: Deliverable[] = list.map((post) => ({
@@ -539,6 +539,7 @@ export async function getReviewWorkspace(
     .filter((p) => p.kind !== "asset_request")
     .map((post) => ({
       ...post,
+      versions: versionsByPost.get(post.id) ?? [],
       comments: commentsByPost.get(post.id) ?? [],
     }));
 

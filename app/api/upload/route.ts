@@ -10,9 +10,11 @@ import {
 /**
  * CREATOR ONLY. Add a social post, or a deliverable with its first version.
  *
- * Both live in `posts`; `kind` decides which. A deliverable also gets a v1
- * row in post_versions, because design-mode review always renders versions
- * rather than the post's own image_url.
+ * Both live in `posts`; `kind` decides which. Both also get a v1 row in
+ * post_versions now — a social post keeps image_url in sync with its
+ * latest version too (unlike a deliverable, which only ever renders from
+ * versions), so every existing place that reads a post's image directly
+ * keeps working for posts with no pushed versions yet.
  *
  * The file itself already landed in Storage via /api/upload-url and a
  * direct browser upload (components/workspace/upload.ts) — this route only
@@ -58,7 +60,8 @@ export async function POST(request: Request) {
         caption: requiredString(body.caption, 2200),
         scheduled_for: requiredString(body.scheduledFor, 60),
         // A deliverable renders from its versions, so image_url stays null
-        // and there is only one place to look for the current artwork.
+        // and there is only one place to look for the current artwork. A
+        // social post keeps it, kept in sync with the latest version below.
         image_url: kind === "deliverable" ? null : fileUrl,
         status: kind === "deliverable" ? "ready_for_review" : "pending",
         status_changed_at: new Date().toISOString(),
@@ -68,23 +71,23 @@ export async function POST(request: Request) {
 
     if (error) return serverError("post insert failed", error);
 
-    if (kind === "deliverable") {
-      const { error: versionError } = await supabase
-        .from("post_versions")
-        .insert({
-          post_id: post.id,
-          version_number: 1,
-          image_url: fileUrl,
-          note: requiredString(body.note, 1000),
-          is_latest: true,
-        });
+    const { error: versionError } = await supabase
+      .from("post_versions")
+      .insert({
+        post_id: post.id,
+        version_number: 1,
+        image_url: fileUrl,
+        note: requiredString(body.note, 1000),
+        is_latest: true,
+      });
 
-      if (versionError) {
-        // Leaving a deliverable with no versions would render as an empty
-        // card the client can neither see nor act on.
-        await supabase.from("posts").delete().eq("id", post.id);
-        return serverError("first version insert failed", versionError);
-      }
+    if (versionError) {
+      // Leaving a deliverable with no versions would render as an empty
+      // card the client can neither see nor act on. A social post could
+      // fall back to its own image_url, but a half-written row either way
+      // is worse than starting over.
+      await supabase.from("posts").delete().eq("id", post.id);
+      return serverError("first version insert failed", versionError);
     }
 
     return jsonOk({ post });

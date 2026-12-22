@@ -8,7 +8,7 @@ import {
 } from "@/lib/api";
 
 /**
- * CREATOR ONLY. Push a new version of a deliverable.
+ * CREATOR ONLY. Push a new version of a post or deliverable.
  *
  * The old latest is demoted before the new one is inserted — the database
  * has a unique partial index allowing one is_latest row per deliverable, so
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     if (!body) return jsonError("Malformed request.");
 
     const postId = requiredString(body.postId, 40);
-    if (!postId) return jsonError("Which deliverable is this for?");
+    if (!postId) return jsonError("Which post is this for?");
 
     const fileUrl = requiredString(body.fileUrl, 2000);
     if (!fileUrl) return jsonError("That upload didn't come through. Try again?");
@@ -40,9 +40,9 @@ export async function POST(request: Request) {
       .eq("id", postId)
       .maybeSingle();
 
-    if (!post) return jsonError("That deliverable doesn't exist.", 404);
-    if (post.kind !== "deliverable") {
-      return jsonError("Only deliverables have versions.");
+    if (!post) return jsonError("That post doesn't exist.", 404);
+    if (post.kind === "asset_request") {
+      return jsonError("Asset requests don't have versions.");
     }
 
     const { data: previous } = await supabase
@@ -76,12 +76,15 @@ export async function POST(request: Request) {
     if (error) return serverError("version insert failed", error);
 
     // A fresh version resets the review: whatever the client said about the
-    // last one, this one has not been looked at yet.
+    // last one, this one has not been looked at yet. A social post keeps
+    // image_url in sync with its latest version; a deliverable leaves it
+    // null, as it always has — it only ever renders from versions.
     await supabase
       .from("posts")
       .update({
-        status: "ready_for_review",
+        status: post.kind === "deliverable" ? "ready_for_review" : "pending",
         status_changed_at: new Date().toISOString(),
+        ...(post.kind === "deliverable" ? {} : { image_url: fileUrl }),
       })
       .eq("id", postId);
 

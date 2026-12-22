@@ -138,6 +138,16 @@ function PostCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const versions = post.versions;
+  const latestIndex = Math.max(versions.findIndex((v) => v.is_latest), 0);
+  const [activeIndex, setActiveIndex] = useState(versions.length ? latestIndex : 0);
+  const current = versions[activeIndex];
+  // No versions at all (a post from before version history existed) falls
+  // back to the post's own image_url, same as today.
+  const viewingLatest = current ? current.is_latest : true;
+  const imageUrl = current?.image_url ?? post.image_url;
+  const versionNumber = new Map(versions.map((v) => [v.id, v.version_number]));
+
   const style = statusStyle(status, "client");
 
   /**
@@ -170,7 +180,7 @@ function PostCard({
     setBusy(true);
     setError(null);
 
-    const result = await addComment(token, post.id, body, undefined, reviewerName);
+    const result = await addComment(token, post.id, body, current?.id, reviewerName);
     setBusy(false);
 
     if (!result.ok) {
@@ -191,11 +201,11 @@ function PostCard({
 
   return (
     <div className="overflow-hidden rounded-card border-hairline border-line bg-white">
-      {post.image_url ? (
+      {imageUrl ? (
         <div className="relative aspect-square overflow-hidden bg-black">
-          {isVideoUrl(post.image_url) ? (
+          {isVideoUrl(imageUrl) ? (
             <video
-              src={post.image_url}
+              src={imageUrl}
               controls
               playsInline
               className="block h-full w-full object-contain"
@@ -203,7 +213,7 @@ function PostCard({
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={post.image_url}
+              src={imageUrl}
               alt=""
               className="block h-full w-full object-cover"
             />
@@ -245,9 +255,9 @@ function PostCard({
             >
               {style.label}
             </div>
-            {post.image_url ? (
+            {imageUrl ? (
               <a
-                href={post.image_url}
+                href={imageUrl}
                 download
                 target="_blank"
                 rel="noreferrer"
@@ -259,6 +269,36 @@ function PostCard({
             ) : null}
           </div>
         </div>
+
+        {versions.length > 1 ? (
+          <div className="mb-3.5 flex flex-wrap items-center gap-1.5">
+            <span className="mr-0.5 text-[11px] text-faint">Version</span>
+            {versions.map((version, i) => {
+              const active = i === activeIndex;
+              return (
+                <button
+                  key={version.id}
+                  type="button"
+                  onClick={() => setActiveIndex(i)}
+                  aria-pressed={active}
+                  className="rounded-lg px-3 py-[5px] text-xs font-medium transition-all"
+                  style={{
+                    border: `0.5px solid ${active ? accent : "#e8e6de"}`,
+                    background: active ? accent : "#fff",
+                    color: active
+                      ? "#fff"
+                      : version.is_latest
+                        ? "#5F5E5A"
+                        : "#b4b2a9",
+                  }}
+                >
+                  v{version.version_number}
+                  {active ? " · current" : version.is_latest ? " · latest" : ""}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
 
         {post.caption ? (
           <>
@@ -277,7 +317,14 @@ function PostCard({
       </div>
 
       {/* Always visible, never hover-gated. */}
-      {status === "approved" || status === "changes" ? (
+      {!viewingLatest ? (
+        <div className="px-[18px] pb-3.5">
+          <div className="rounded-lg bg-[#f6f4ee] px-3 py-2 text-xs text-muted">
+            You&rsquo;re viewing an earlier version. Switch to the latest to
+            approve or request changes.
+          </div>
+        </div>
+      ) : status === "approved" || status === "changes" ? (
         <div className="px-[18px] pb-3.5">
           <button
             type="button"
@@ -334,7 +381,9 @@ function PostCard({
                       {comment.author}
                     </span>
                     <span className="shrink-0 text-[11px] text-faint">
-                      {relativeTime(comment.created_at)}
+                      {comment.version_id && versions.length > 1
+                        ? `on v${versionNumber.get(comment.version_id) ?? "?"}`
+                        : relativeTime(comment.created_at)}
                     </span>
                   </div>
                   <p className="text-[13px] leading-relaxed text-[#5F5E5A]">
@@ -354,7 +403,7 @@ function PostCard({
                     submitComment();
                   }
                 }}
-                placeholder="Leave a note…"
+                placeholder={versions.length > 1 ? `Leave feedback on v${current?.version_number ?? 1}…` : "Leave a note…"}
                 aria-label={`Comment on ${post.caption?.slice(0, 40) ?? "this post"}`}
                 className="min-w-0 flex-1 rounded-[10px] border-hairline border-[#d3d1c7] bg-white px-3 py-2.5 text-[13px] text-[#3d3d3a] outline-none placeholder:text-faint focus:border-ink"
               />
